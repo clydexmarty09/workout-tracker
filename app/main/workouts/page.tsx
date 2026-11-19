@@ -419,9 +419,10 @@ export default function Workouts() {
                                              <button
                                              type="button"
                                              onClick={()=> {
-                                                setEditWorkoutId(w.id); 
-                                                setNewName(w.name); 
-                                                setNewLabel(w.label || ""); 
+                                                // setEditWorkoutId(w.id); 
+                                                // setNewName(w.name); 
+                                                // setNewLabel(w.label || "");
+                                                router.push(`/main/workouts/${w.id}/edit`) 
                                                 
                                              }}
                                              className="text-left"

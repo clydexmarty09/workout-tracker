@@ -8,8 +8,8 @@ export default async function editworkoutPage({ params } : { params : Promise<{ 
 
     return(
         <div> 
-            <h1> Edit workout</h1>
-            <p> Workout ID : {id} </p>
+            <h1> Edit Workout </h1>
+            <EditWorkoutForm id={id} />
 
         </div>
     )

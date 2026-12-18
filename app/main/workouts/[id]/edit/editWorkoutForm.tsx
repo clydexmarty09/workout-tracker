@@ -33,14 +33,61 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         fetchWorkout(); 
     },[id])
 
+    const handleSave = async()=> {
+        setError(""); 
+        try {
+            if (name.trim().length === 0) {
+                setError("Workout name is required"); 
+                return; 
+            }
+
+            setIsSaving(true); 
+
+            const res = await fetch(`/api/workouts/${id}`, 
+                {
+                    method: "PATCH", 
+                    headers: { "Content-Type": "application/json"}, 
+                    body: JSON.stringify({name: name.trim(), label})
+                }
+            )
+            const data = await res.json(); 
+            if(!res.ok) {
+                setError(data.error || "Cannot save changes"); 
+                return; 
+            }
+        } catch {
+            setError("Cannot save changes"); 
+        } finally {
+            setIsSaving(false); 
+        }
+    }
+
     return (
-        <div> 
-            <p> Workout id: {id}</p>
-            <p> Loading: {isLoading ? "yes" : "no"} </p>
-            <p> Name: {name} </p>
-            <p> Label: {label} </p>
-            <p> Error: {error}</p>
-        </div>
+
+        <main>
+            <div> 
+                {isLoading && <p> Loading... </p>}
+                {error && <p> {error} </p>}
+                <form onSubmit={(e)=> e.preventDefault()}>
+                    <input
+                    value={name}
+                    placeholder="Edit Name"
+                    type="text"
+                    onChange={(e)=> setName(e.target.value)}
+                    > 
+                    </input>
+                    <input
+                    value={label}
+                    placeholder="Edit Label"
+                    type="text"
+                    onChange={(e)=> setLabel(e.target.value)}
+                    > 
+                    </input>
+                    
+                    <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save"} </button>
+                </form>
+            </div>
+        </main>
 
     )
 

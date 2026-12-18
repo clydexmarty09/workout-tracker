@@ -106,7 +106,19 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(match.rows[0]);
+    const getExercises = await db.query(
+      `SELECT e.id, e.name
+      FROM workout_exercises we
+      JOIN exercises e 
+        ON e.id =  we.exercise_id
+      WHERE we.workout_id = $1`,
+      [id],
+    );
+
+    return NextResponse.json({
+      ...match.rows[0],
+      exercises: getExercises.rows,
+    });
   } catch {
     return NextResponse.json(
       { error: "Cannot fetch workout" },

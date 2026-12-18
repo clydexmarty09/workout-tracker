@@ -12,4 +12,4 @@ export default async function editworkoutPage({ params } : { params : Promise<{ 
 
         </div>
     )
-}
+ }

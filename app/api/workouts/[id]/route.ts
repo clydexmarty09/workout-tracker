@@ -77,3 +77,40 @@ export async function PATCH(
     );
   }
 }
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const userId = await getLoggedInUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+
+    const match = await db.query(
+      `
+      SELECT *
+      FROM workouts 
+      WHERE id = $1 AND user_id = $2
+      `,
+      [id, userId],
+    );
+
+    if (match.rows.length === 0) {
+      return NextResponse.json(
+        { error: "Cannot find workout" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(match.rows[0]);
+  } catch {
+    return NextResponse.json(
+      { error: "Cannot fetch workout" },
+      { status: 500 },
+    );
+  }
+}

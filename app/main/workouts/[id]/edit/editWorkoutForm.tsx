@@ -8,6 +8,8 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [error, setError] = useState<string>(""); 
     const [isLoading, setIsLoading] = useState(false); 
     const [isSaving, setIsSaving] = useState(false); 
+    const [isUpdating, setIsUpdating] = useState(false); ;
+    const [exercises, setExercises] = useState<{id:number; name:string}[]>([])
 
     const fetchWorkout = async() => {
         setIsLoading(true); 
@@ -22,6 +24,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
             }
             setName(data.name); 
             setLabel(data.label ?? ""); 
+            setExercises(data.exercises ?? []); 
         } catch {
             setError("Cannot retrieve data"); 
         } finally {
@@ -61,6 +64,33 @@ export default function EditWorkoutForm({ id }: { id: string }) {
             setIsSaving(false); 
         }
     }
+    
+    const handleRemoveExercise = async(exerciseId:number) => {
+        setError(""); 
+        setIsUpdating(true); 
+        
+        try {
+            const res = await fetch(`/api/workouts/${id}/exercises`, 
+                {
+                    method: "DELETE", 
+                    headers: {"Content-Type" : "application/json"}, 
+                    body: JSON.stringify({exerciseId})
+                }
+            )
+            const data = await res.json(); 
+            if(!res.ok) {
+                setError(data.error || "Cannot delete exercise"); 
+                return; 
+            }
+
+            await fetchWorkout(); 
+        } catch {
+            setError("Cannot delete exercise"); 
+        } finally {
+            setIsUpdating(false); 
+        }
+
+    }
 
     return (
 
@@ -86,6 +116,14 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                     
                     <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save"} </button>
                 </form>
+                <h2> Exercises</h2>
+                <ul> 
+                    {exercises.map((exercise)=> (
+                        <li key={exercise.id}>{exercise.name}
+                        <button type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </main>
 

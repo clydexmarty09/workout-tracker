@@ -1,4 +1,5 @@
-import Link from 'next/link'; 
+import Link from 'next/link';
+import EditWorkoutForm from './editWorkoutForm'; 
 
 export default async function editworkoutPage({ params } : { params : Promise<{ id:string }>;}) {
 

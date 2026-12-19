@@ -28,41 +28,19 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         }); 
     }
 
-    const handleAddExercises = async() => {
+    const handleAddExercises = ()=> {
 
         setError("");
         if (selectedExercises.length===0) {
             return; 
         } 
 
-        setIsUpdating(true); 
-        try {
+        setExercises((currentExercises)=> [
+            ...currentExercises, ...selectedExercises
+        ]); 
 
-            for (const exercise of selectedExercises) {
-
-                const res = await fetch(`/api/workouts/${id}/exercises`, 
-                    {
-                        method: "POST", 
-                        headers: {"Content-Type": "application/json"}, 
-                        body: JSON.stringify({exerciseId: exercise.id})
-                    }
-                )
-
-                const data = await res.json(); 
-                if (!res.ok) {
-                    setError(data.error || "Cannot add exercises"); 
-                    return; 
-                }
-            }
-
-            setSelectedExercises([]); 
-            await fetchWorkout(); 
-
-        } catch {
-             setError("Cannot add exercise"); 
-        } finally {
-            setIsUpdating(false); 
-        }
+        setSelectedExercises([]); 
+        
     }
 
     const fetchExerciseLirary = async() => {
@@ -117,7 +95,20 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 return; 
             }
 
-            setIsSaving(true); 
+            setIsSaving(true);
+            
+            // keep exercises currently on screen the weren't in the original saved list 
+            const exercisesToAdd = exercises.filter(
+                (exercise) => 
+                    !originalExercises.some(
+                        (original)=>original.id === exercise.id
+                    )
+            )
+
+            const exercisesToRemove = originalExercises.filter(
+                (original)=> 
+                    !exercises.some((exercises)=> exercises.id === original.id)
+            )
 
             const res = await fetch(`/api/workouts/${id}`, 
                 {
@@ -138,32 +129,13 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         }
     }
     
-    const handleRemoveExercise = async(exerciseId:number) => {
+    const handleRemoveExercise = (exerciseId:number) => {
        
         setError(""); 
-        setIsUpdating(true); 
-        
-        try {
-            const res = await fetch(`/api/workouts/${id}/exercises`, 
-                {
-                    method: "DELETE", 
-                    headers: {"Content-Type" : "application/json"}, 
-                    body: JSON.stringify({exerciseId})
-                }
-            )
-            const data = await res.json(); 
-            if(!res.ok) {
-                setError(data.error || "Cannot delete exercise"); 
-                return; 
-            }
-
-            await fetchWorkout(); 
-        } catch {
-            setError("Cannot delete exercise"); 
-        } finally {
-            setIsUpdating(false); 
-        }
-
+    
+        setExercises((currentExercises)=> 
+            currentExercises.filter((exercise)=> exercise.id !== exerciseId)
+        );
     }
 
     useEffect(()=> {

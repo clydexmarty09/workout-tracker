@@ -7,7 +7,7 @@ export default async function editworkoutPage({ params } : { params : Promise<{ 
     const { id }  = await params; 
 
     return(
-        <div className="min-h-screen bg-black text-white"> 
+        <div className="min-h-screen bg-black text-white px-4 py-6"> 
         
             <EditWorkoutForm id={id} />
 

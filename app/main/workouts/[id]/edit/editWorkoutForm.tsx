@@ -1,5 +1,6 @@
 "use client"; 
 import  {useEffect, useState} from "react"; 
+import ExerciseSelect from "@/app/components/ExerciseSelect";
 
 export default function EditWorkoutForm({ id }: { id: string }) {
 
@@ -9,7 +10,30 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [isLoading, setIsLoading] = useState(false); 
     const [isSaving, setIsSaving] = useState(false); 
     const [isUpdating, setIsUpdating] = useState(false); ;
-    const [exercises, setExercises] = useState<{id:number; name:string}[]>([])
+    const [exercises, setExercises] = useState<{id:number; name:string}[]>([]); 
+    const [availableExercises, setAvailableExercises] = useState<{id:number, name:string}[]>([]);  
+
+    const fetchExerciseLirary = async() => {
+
+        setError(""); 
+        setIsLoading(true); 
+        try {
+            const res = await fetch(`/api/exercises`); 
+            const data = await res.json(); 
+            
+            if(!res.ok) {
+                setError(data.error || "Cannot fetch exercises"); 
+                return; 
+            }
+
+            setAvailableExercises(data); 
+        } catch {
+            setError("Cannot fetch exercises"); 
+        } finally {
+            setIsLoading(false); 
+        }
+
+    }
 
     const fetchWorkout = async() => {
         setIsLoading(true); 
@@ -31,10 +55,6 @@ export default function EditWorkoutForm({ id }: { id: string }) {
             setIsLoading(false); 
         }
     }
-
-    useEffect(()=> {
-        fetchWorkout(); 
-    },[id])
 
     const handleSave = async()=> {
         setError(""); 
@@ -66,6 +86,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     }
     
     const handleRemoveExercise = async(exerciseId:number) => {
+       
         setError(""); 
         setIsUpdating(true); 
         
@@ -91,6 +112,21 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         }
 
     }
+
+    useEffect(()=> {
+        fetchWorkout(); 
+    },[id])
+
+    useEffect(()=> {
+        fetchExerciseLirary(); 
+    },[])
+
+    const unassignedExercises = availableExercises.filter(
+        (exercise)=> !exercises.some(
+            (existing) => existing.id===exercise.id
+        )
+    ); 
+
 
     return (
 
@@ -124,6 +160,9 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         </li>
                     ))}
                 </ul>
+
+                <p> {availableExercises.length}</p>
+                <ExerciseSelect exercises={unassignedExercises} />
             </div>
         </main>
 

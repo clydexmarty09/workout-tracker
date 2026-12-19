@@ -1,6 +1,6 @@
 "use client"; 
-import  {useEffect, useState} from "react"; 
-import ExerciseSelect from "@/app/components/ExerciseSelect";
+import  {useEffect, useState} from "react";
+import ExercisePicker from "@/app/components/ExercisePicker"; 
 
 export default function EditWorkoutForm({ id }: { id: string }) {
 
@@ -12,6 +12,57 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [isUpdating, setIsUpdating] = useState(false); ;
     const [exercises, setExercises] = useState<{id:number; name:string}[]>([]); 
     const [availableExercises, setAvailableExercises] = useState<{id:number, name:string}[]>([]);  
+    const [selectedExercises, setSelectedExercises] = useState<any[]>([])
+
+    function toggleSelectedExercises(exercise: any) {
+        
+        setSelectedExercises((prev)=> {
+            const exists = prev.some((item)=> item.id === exercise.id); 
+
+            if(exists) {
+                return prev.filter((item)=> item.id !== exercise.id); 
+            }
+
+            return [...prev, exercise]; 
+        }); 
+    }
+
+    const handleAddExercises = async() => {
+
+        setError("");
+        if (selectedExercises.length===0) {
+            return; 
+        } 
+
+        setIsUpdating(true); 
+        try {
+
+            for (const exercise of selectedExercises) {
+
+                const res = await fetch(`/api/workouts/${id}/exercises`, 
+                    {
+                        method: "POST", 
+                        headers: {"Content-Type": "application/json"}, 
+                        body: JSON.stringify({exerciseId: exercise.id})
+                    }
+                )
+
+                const data = await res.json(); 
+                if (!res.ok) {
+                    setError(data.error || "Cannot add exercises"); 
+                    return; 
+                }
+            }
+
+            setSelectedExercises([]); 
+            await fetchWorkout(); 
+
+        } catch {
+             setError("Cannot add exercise"); 
+        } finally {
+            setIsUpdating(false); 
+        }
+    }
 
     const fetchExerciseLirary = async() => {
 
@@ -162,7 +213,17 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 </ul>
 
                 <p> {availableExercises.length}</p>
-                <ExerciseSelect exercises={unassignedExercises} />
+                <ExercisePicker
+                    exercises={unassignedExercises}
+                    selectedExercises={selectedExercises}
+                    fetchExercises={fetchExerciseLirary}
+                    toggleSelectedExercises={toggleSelectedExercises}
+                />
+
+                <button type="button" disabled={isUpdating || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
+                    {isUpdating || isSaving ? "Loading..." : "Add Exercise"}
+                </button>
+
             </div>
         </main>
 

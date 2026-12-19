@@ -1,6 +1,7 @@
 "use client"; 
 import { useState } from "react";
-import { useRouter } from "next/navigation";  
+import { useRouter } from "next/navigation"; 
+import ExercisePicker from "@/app/components/ExercisePicker"; 
 
 export default function Workouts() {
 
@@ -277,7 +278,14 @@ export default function Workouts() {
                         className="border border-white/10 w-full rounded-lg px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-green-500" 
                         />
 
-                        <div className="flex flex-col gap-3"> 
+                        <ExercisePicker 
+                            exercises={exercises}
+                            selectedExercises={selectedExercises}
+                            fetchExercises={fetchExercises}
+                            toggleSelectedExercises={toggleSelectedExercises}
+                        />
+
+                        {/* <div className="flex flex-col gap-3"> 
                             <div className="flex items-center justify-between"> 
                                 <div> 
                                     <p className="text-sm font-medium"> Choose exercises</p>
@@ -321,7 +329,7 @@ export default function Workouts() {
                                     })}
                                 </div>
                             )}
-                        </div>
+                        </div> */}
 
                         <button
                         type="button"
@@ -351,7 +359,7 @@ export default function Workouts() {
                     <div>
 
                         {loading && (
-                            <p className="text-sm text-zinc-400"> Loading workouts... </p>
+                            <p className="text-sm text-zinc-400"> Loading... </p>
                         )}
 
                         {!loading && workouts.length === 0  &&(

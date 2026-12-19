@@ -13,6 +13,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [exercises, setExercises] = useState<{id:number; name:string}[]>([]); 
     const [availableExercises, setAvailableExercises] = useState<{id:number, name:string}[]>([]);  
     const [selectedExercises, setSelectedExercises] = useState<any[]>([])
+    const [originalExercises, setOriginalExercises] = useState<{id:number; name:string}[]>([]); 
 
     function toggleSelectedExercises(exercise: any) {
         
@@ -100,6 +101,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
             setName(data.name); 
             setLabel(data.label ?? ""); 
             setExercises(data.exercises ?? []); 
+            setOriginalExercises(data.exercises ?? []); 
         } catch {
             setError("Cannot retrieve data"); 
         } finally {
@@ -182,24 +184,38 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     return (
 
         <main>
-            <div> 
+            <div className="flex flex-col mx-auto max-w-md gap-4 p-4 pb-28 bg-zinc-950 border border-white/10 rounded-2xl"> 
                 {isLoading && <p> Loading... </p>}
                 {error && <p> {error} </p>}
-                <form onSubmit={(e)=> e.preventDefault()}>
-                    <input
-                    value={name}
-                    placeholder="Edit Name"
-                    type="text"
-                    onChange={(e)=> setName(e.target.value)}
-                    > 
-                    </input>
-                    <input
-                    value={label}
-                    placeholder="Edit Label"
-                    type="text"
-                    onChange={(e)=> setLabel(e.target.value)}
-                    > 
-                    </input>
+                <form onSubmit={(e)=> e.preventDefault()} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-3 ">
+                        <label htmlFor="workout-name" className="shrink-0 text-sm text-zinc-300"> 
+                            Workout Name
+                        </label>
+                        <input
+                        id="workout-name"
+                        className="border rounded-lg border-white/10 min-w-0 flex-1 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-green-500 placeholder:text-zinc-600"
+                        value={name}
+                        placeholder="Edit Name"
+                        type="text"
+                        onChange={(e)=> setName(e.target.value)}
+                        > 
+                        </input>
+                    </div> 
+                    <div className="flex gap-3 items-center">
+                        <label htmlFor="workout-label" className="shrink-0 text-sm text-zinc-300"> 
+                            Workout Label 
+                        </label>
+                        <input
+                        id="workout-label"
+                        className="border rounded-lg border-white/10 min-w-0 flex-1 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-green-500 placeholder:text-zinc-600"
+                        value={label}
+                        placeholder="Edit Label"
+                        type="text"
+                        onChange={(e)=> setLabel(e.target.value)}
+                        > 
+                        </input>
+                    </div>
                     
                     <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save"} </button>
                 </form>

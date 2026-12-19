@@ -193,30 +193,33 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                     </div>
                     
                 </form>
-                <h2 className="text-md"> Exercises</h2>
+                <h2 className="text-lg py-2"> CURRENT EXERCISES</h2>
                 <ul className="text-sm flex flex-col gap-3"> 
                     {exercises.map((exercise)=> (
-                        <div className="flex justify-between">
-                            <li key={exercise.id}>{exercise.name}
-                            <button type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
-                            </li>
-                        </div>
+                    
+                        <li key={exercise.id} className="text-zinc-300 flex items-center justify-between gap-3"> 
+                            <span>{exercise.name}</span>
+                        <button className="border rounded-3xl text-xs text-zinc-300 border-zinc-600 px-1.5 py-1 hover:border-zinc-400"  type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
+                        </li>
+                       
                     ))}
                 </ul>
 
-                <p> {availableExercises.length}</p>
-                <ExercisePicker
-                    exercises={unassignedExercises}
-                    selectedExercises={selectedExercises}
-                    fetchExercises={fetchExerciseLirary}
-                    toggleSelectedExercises={toggleSelectedExercises}
-                />
+                {/* <p> {availableExercises.length}</p> */}
+                <div className="pt-3">
+                    <ExercisePicker 
+                        exercises={unassignedExercises}
+                        selectedExercises={selectedExercises}
+                        fetchExercises={fetchExerciseLirary}
+                        toggleSelectedExercises={toggleSelectedExercises}
+                    />
+                </div>
 
-                <button type="button" disabled={isUpdating || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
+                <button className="hover:border-zinc-500 font-semibold text-sm border border-zinc-600 rounded-lg p-1" type="button" disabled={isUpdating || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
                     Add Exercise
                 </button>
 
-                <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save Changes"} </button>
+                <button className="hover:border-zinc-500 font-semibold text-sm border border-zinc-600 rounded-lg p-1" type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save Changes"} </button>
 
             </div>
         </main>

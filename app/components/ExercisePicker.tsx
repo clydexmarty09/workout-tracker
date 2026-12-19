@@ -28,7 +28,7 @@ export default function ExercisePicker({
                 onClick={fetchExercises}
                 className="rounded-full border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-zinc-500"
                 >
-                    Load 
+                    Load Exercises 
                 </button>
             </div>
 

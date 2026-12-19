@@ -1,5 +1,5 @@
 "use client"; 
-import { useState } from "react"; 
+import { type FormEvent, useState } from "react";
 import Link from "next/link"; 
 import { useRouter } from "next/navigation"; 
 
@@ -14,7 +14,7 @@ export default function Register() {
     const router = useRouter(); 
 
     
-    async function handleSubmit(e: any) {
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
        
         e.preventDefault(); 
         setError(""); 
@@ -38,7 +38,6 @@ export default function Register() {
                 return; 
             }
 
-            console.log(data); 
             router.push("/login")
 
         } catch {
@@ -79,7 +78,8 @@ export default function Register() {
                         onChange={(e)=> setEmail(e.target.value)}
                         />  
 
-                        <button className="btn" type="submit"> Register</button>
+                        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+                        <button className="btn" type="submit" disabled={loading}>{loading ? "Registering..." : "Register"}</button>
                     </div>
                 </form> 
 

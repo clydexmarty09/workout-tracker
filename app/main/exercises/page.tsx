@@ -1,4 +1,5 @@
 "use client"; 
+import type { Exercise } from "@/lib/types";
 import { useState } from "react"; 
 
 export default function Exercises() {
@@ -7,7 +8,7 @@ export default function Exercises() {
     const [loading, setLoading] = useState(false); 
 
     const [exerciseName, setExerciseName] = useState(""); 
-    const [exercises, setExercises] = useState<any[]> ([]);      
+    const [exercises, setExercises] = useState<Exercise[]> ([]);
    
      
     async function fetchExercises() {
@@ -23,7 +24,6 @@ export default function Exercises() {
             }
 
             setExercises(data); 
-            console.log(data); 
             setError(""); 
        
         } catch {
@@ -69,7 +69,7 @@ export default function Exercises() {
             setError("");
             await fetchExercises(); 
 
-        } catch (error) {
+        } catch {
             setError("Cannot add exercise"); 
         }
     }

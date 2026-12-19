@@ -7,7 +7,7 @@ export default function FrontPage() {
     const [exerciseCount, setExerciseCount] = useState(0); 
     const [workoutCount, setWorkoutCount] = useState(0); 
     const [sessionCount, setSessionCount] = useState(0); 
-    const [activeSession, setActiveSession] = useState<any | null>(null); 
+    const [activeSession, setActiveSession] = useState<{ id: number; workout_id: number; created_at: string } | null>(null);
 
     const [error, setError] = useState(""); 
     const [loading, setLoading] = useState(false); 
@@ -157,12 +157,13 @@ export default function FrontPage() {
                     
                     <button type="button" 
                     onClick={stopWorkout}
-                    disabled={!activeSession}
+                    disabled={loading || !activeSession}
                     className="disabled:opacity-40 disabled:hover-scale-100 text-sm w-45 transition hover:scale-105 active:scale-95 rounded-xl bg-red-400 py-2 font-semibold text-black"> 
                         Stop Workout
                     </button>
                      
                 </div>
+                {loading && <p className="text-sm text-zinc-400">Updating session...</p>}
                 {error && (
                     <p className="text-sm text-red-400"> {error} </p>
                 )}

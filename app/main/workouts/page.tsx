@@ -1,6 +1,7 @@
 "use client"; 
 import { useState } from "react";
 import { useRouter } from "next/navigation"; 
+import type { Exercise, Workout } from "@/lib/types";
 import ExercisePicker from "@/app/components/ExercisePicker"; 
 
 export default function Workouts() {
@@ -8,85 +9,15 @@ export default function Workouts() {
     const [error, setError] = useState(""); 
     const [loading, setLoading] = useState(false); 
 
-    const [workouts, setWorkouts] = useState<any[]>([]);
-    const [exercises, setExercises] = useState<any[]>([]); 
+    const [workouts, setWorkouts] = useState<Workout[]>([]);
+    const [exercises, setExercises] = useState<Exercise[]>([]);
     const [workoutName, setWorkoutName] = useState<string>(""); 
-    const [selectedExercises, setSelectedExercises] = useState<any[]>([]); 
+    const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]);
     const [label, setLabel]= useState(""); 
 
-    // for renaming 
-    const [newName, setNewName] = useState<string>(""); 
-    const [newLabel, setNewLabel] = useState<string>(""); 
+    const router = useRouter();
 
-    const router = useRouter(); 
-    
-    // for creating a session
-    const [session, setSession] = useState<any | null>(null);
-
-    // for editing workouts 
-    const [editWorkoutId, setEditWorkoutId] = useState<number | null>(null);
-    
-    const handleDeleteExercise = async ( workoutId : number, exerciseId : number )=> {
-
-        try {
-            setLoading(true); 
-            setError(""); 
-
-            const res = await fetch(`/api/workouts/${workoutId}/exercises`, {
-                method: "DELETE", 
-                    headers : {
-                        "Content-Type" : "application/json"
-                    }, body : JSON.stringify({exerciseId : exerciseId})
-                
-            }); 
-            
-            const data  = await res.json(); 
-            if (!res.ok) {
-                setError(data.error || "Cannot delete exercise") ; 
-                return; 
-            }
-
-            await fetchWorkouts(); 
-
-        } catch {
-            setError("Cannot delete exercise") ;
-        } finally {
-            setLoading(false) ; 
-        }
-    }
-    
-    const handleRenameWorkout = async (id: string) => {
-
-        try {
-            setLoading(true); 
-            setError(""); 
-
-            const res = await fetch(`/api/workouts/${id}`, {
-                method: "PATCH", 
-                headers : {
-                    "Content-Type" : "application/json"
-                }, 
-                body : JSON.stringify({ name: newName, label: newLabel }) 
-            });
-            
-            const data  = await res.json(); 
-            if (!res.ok) {
-                setError(data.error || "Cannot update workout");
-                return; 
-            }
-
-            await fetchWorkouts(); 
-            setEditWorkoutId(null); 
-
-        } catch {
-            setError("Cannot update workout")
-        } finally {
-            setLoading(false); 
-        }
-
-
-    }
-    async function handleDeleteWorkout(id: string) {
+    async function handleDeleteWorkout(id: number) {
         try {
 
             setLoading(true); 
@@ -96,15 +27,16 @@ export default function Workouts() {
             }); 
 
             if(!res.ok) {
-                setError("Failed to delete workout")
-                console.log(error); 
+                setError("Failed to delete workout");
+                return;
             }
 
             setError(""); 
             await fetchWorkouts(); 
 
         } catch {
-            setError("Failed to delete workout")
+            setError("Failed to delete workout");
+                return;
         } finally {
             setLoading(false); 
         }
@@ -128,9 +60,7 @@ export default function Workouts() {
                     return;  
                 }
     
-                console.log(data); 
                 setError(""); 
-                setSession(data); 
 
                 router.push(`/main/session/${data.id}`); 
     
@@ -166,14 +96,14 @@ export default function Workouts() {
 
             await fetchWorkouts(); 
 
-        } catch (error) {
+        } catch {
             setError("Cannot add workout")
         } finally { 
             setLoading(false); 
         }
     }
 
-    function toggleSelectedExercises(exercise: any) {
+    function toggleSelectedExercises(exercise: Exercise) {
         
         setSelectedExercises((prev)=> {
             const exists = prev.some((item)=> item.id === exercise.id); 
@@ -200,7 +130,6 @@ export default function Workouts() {
 
             setExercises(data); 
             setError(""); 
-            console.log(data); 
 
         } catch {
             
@@ -227,7 +156,6 @@ export default function Workouts() {
             }
 
             setWorkouts(data);
-            console.log(data); 
             setError(""); 
 
         } catch {
@@ -285,52 +213,6 @@ export default function Workouts() {
                             toggleSelectedExercises={toggleSelectedExercises}
                         />
 
-                        {/* <div className="flex flex-col gap-3"> 
-                            <div className="flex items-center justify-between"> 
-                                <div> 
-                                    <p className="text-sm font-medium"> Choose exercises</p>
-                                    <p className="text-xs text-zinc-500"> {selectedExercises.length} selected </p>
-                                </div>
-
-                                <button 
-                                type="button"
-                                onClick={fetchExercises}
-                                className="rounded-full border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-zinc-500"
-                                >
-                                    Load 
-                                </button>
-                            </div>
-
-                            {exercises.length === 0 && (
-                                <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-sm text-zinc-500"> Load exercises to choose from your library</p>
-                            )}
-
-                            {exercises.length > 0 && (
-                                <div className="flex flex-wrap gap-2">
-                                    {exercises.map((exercise)=> {
-                                        const selected = selectedExercises.some(
-                                            (item)=> item.id === exercise.id
-                                        ); 
-
-                                        return (
-                                            <button
-                                            key={exercise.id}
-                                            type="button"
-                                            onClick={()=> toggleSelectedExercises(exercise)}
-                                            className = {
-                                                selected 
-                                                ? "rounded-full border border-green-500 bg-green-300 px-3 py-1.5 text-xs font-semibold text-black"
-                                                : "rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300"
-                                            }
-                                            >
-                                                {exercise.name}
-                                            </button>
-                                        ); 
-                                    })}
-                                </div>
-                            )}
-                        </div> */}
-
                         <button
                         type="button"
                         onClick={handleCreateWorkout}
@@ -342,7 +224,7 @@ export default function Workouts() {
 
                 </section>
 
-                {error && editWorkoutId === null && (
+                {error && (
                     <p role="alert" className="text-sm text-red-400">{error}</p>
                 )}
 
@@ -386,50 +268,9 @@ export default function Workouts() {
                                                 </div>
                                                     <p className="text-xs text-zinc-600>"> #{w.id} </p>
                                              </div>
-                                             {/* <details> 
-                                                <summary className="text-sm italic"> Edit workout </summary> */}
-                                                {editWorkoutId === w.id && ( 
-                                                    <div className="flex flex-col my-2 gap-2 "> 
-                                                    
-                                                        <input
-                                                        placeholder="Rename workout"
-                                                        className="border rounded-md border-white/10 p-2 placeholder:text-zinc-600 placeholder:text-sm bg-white/10"
-                                                        value={newName}
-                                                        onChange={(e)=> setNewName(e.target.value)}
-                                                        > 
-                                                        </input>
-                                                        <input
-                                                        placeholder="Change label"
-                                                        className="border rounded-md border-white/10 p-2 placeholder:text-zinc-600 placeholder:text-sm bg-white/10"
-                                                        value={newLabel}
-                                                        onChange={(e)=> setNewLabel(e.target.value)}
-                                                        > 
-                                                        </input>
-
-                                                        <button onClick={()=> handleRenameWorkout(w.id)} 
-                                                        className="text-center text-sm border rounded-2xl hover:scale-105 transition py-2 px-1.5 font-semibold text-black bg-green-500 mt-2"
-                                                        > Save Changes 
-                                                        </button>
-
-                                                        <button type="button" onClick={()=> setEditWorkoutId(null)}
-                                                            className="text-center text-sm border rounded-2xl hover:scale-105 transition py-2 px-1.5 font-semibold text-black bg-red-400 mt-2"
-                                                            > Cancel
-                                                        </button>
-
-                                                        {error && (
-                                                            <p role="alert" className="text-sm text-red-400">{error}</p>
-                                                        )}
-                                                        
-                                                    </div>
-                                                 )}
-                                             {/* </details> */}
-
                                              <button
                                              type="button"
                                              onClick={()=> {
-                                                // setEditWorkoutId(w.id); 
-                                                // setNewName(w.name); 
-                                                // setNewLabel(w.label || "");
                                                 router.push(`/main/workouts/${w.id}/edit`) 
                                                 
                                              }}
@@ -444,7 +285,7 @@ export default function Workouts() {
                                                     
                                                     <div className="flex flex-wrap gap-2"> 
 
-                                                        {w.exercises.map((e:any)=> 
+                                                        {w.exercises.map((e)=>
                                                             
                                                             
                                                             <span
@@ -454,14 +295,7 @@ export default function Workouts() {
                                                              
                                                                  {e.name} 
 
-                                                                { editWorkoutId  === w.id && (
-                                                                <button
-                                                                type="button"
-                                                                onClick={()=> handleDeleteExercise(w.id, e.id)}
-                                                                className="ml-2 text-red-400"
-                                                                > [x] </button>
 
-                                                                )}
                                                               
 
                                                             </span>

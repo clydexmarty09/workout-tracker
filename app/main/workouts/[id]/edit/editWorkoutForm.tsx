@@ -1,5 +1,6 @@
 "use client"; 
-import  {useEffect, useState} from "react";
+import  {useCallback, useEffect, useState} from "react";
+import type { Exercise } from "@/lib/types";
 import ExercisePicker from "@/app/components/ExercisePicker"; 
 
 export default function EditWorkoutForm({ id }: { id: string }) {
@@ -7,15 +8,14 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [name, setName] = useState<string>(""); 
     const [label, setLabel] = useState<string>(""); 
     const [error, setError] = useState<string>(""); 
-    const [isLoading, setIsLoading] = useState(false); 
+    const [isLoading, setIsLoading] = useState(true);
+    const [isLibraryLoading, setIsLibraryLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false); 
-    const [isUpdating, setIsUpdating] = useState(false); ;
-    const [exercises, setExercises] = useState<{id:number; name:string}[]>([]); 
-    const [availableExercises, setAvailableExercises] = useState<{id:number, name:string}[]>([]);  
-    const [selectedExercises, setSelectedExercises] = useState<any[]>([])
-    const [originalExercises, setOriginalExercises] = useState<{id:number; name:string}[]>([]); 
+    const [exercises, setExercises] = useState<Exercise[]>([]);
+    const [availableExercises, setAvailableExercises] = useState<Exercise[]>([]);
+    const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([])
 
-    function toggleSelectedExercises(exercise: any) {
+    function toggleSelectedExercises(exercise: Exercise) {
         
         setSelectedExercises((prev)=> {
             const exists = prev.some((item)=> item.id === exercise.id); 
@@ -43,10 +43,10 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         
     }
 
-    const fetchExerciseLirary = async() => {
+    const fetchExerciseLibrary = useCallback(async() => {
 
         setError(""); 
-        setIsLoading(true); 
+        setIsLibraryLoading(true);
         try {
             const res = await fetch(`/api/exercises`); 
             const data = await res.json(); 
@@ -60,12 +60,12 @@ export default function EditWorkoutForm({ id }: { id: string }) {
         } catch {
             setError("Cannot fetch exercises"); 
         } finally {
-            setIsLoading(false); 
+            setIsLibraryLoading(false);
         }
 
-    }
+    }, []);
 
-    const fetchWorkout = async() => {
+    const fetchWorkout = useCallback(async() => {
         setIsLoading(true); 
         setError("")
         try {
@@ -79,13 +79,12 @@ export default function EditWorkoutForm({ id }: { id: string }) {
             setName(data.name); 
             setLabel(data.label ?? ""); 
             setExercises(data.exercises ?? []); 
-            setOriginalExercises(data.exercises ?? []); 
         } catch {
             setError("Cannot retrieve data"); 
         } finally {
             setIsLoading(false); 
         }
-    }
+    }, [id]);
 
     const handleSave = async()=> {
         setError(""); 
@@ -97,20 +96,6 @@ export default function EditWorkoutForm({ id }: { id: string }) {
 
             setIsSaving(true);
             
-            // keep exercises currently on screen the weren't in the original saved list 
-            const exercisesToAdd = exercises.filter(
-                (exercise) => 
-                    !originalExercises.some(
-                        (original)=>original.id === exercise.id
-                    )
-            )
-            
-            // keep originally saved exercises that are no longer on screen 
-            const exercisesToRemove = originalExercises.filter(
-                (original)=> 
-                    !exercises.some((exercises)=> exercises.id === original.id)
-            )
-
             const res = await fetch(`/api/workouts/${id}`, 
                 {
                     method: "PATCH", 
@@ -141,11 +126,11 @@ export default function EditWorkoutForm({ id }: { id: string }) {
 
     useEffect(()=> {
         fetchWorkout(); 
-    },[id])
+    },[fetchWorkout])
 
     useEffect(()=> {
-        fetchExerciseLirary(); 
-    },[])
+        fetchExerciseLibrary();
+    },[fetchExerciseLibrary])
 
     const unassignedExercises = availableExercises.filter(
         (exercise)=> !exercises.some(
@@ -160,6 +145,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
              <h1 className="font-bold text-xl text-center p-4"> Edit Workout </h1>
             <div className="flex flex-col mx-auto max-w-md gap-4 p-4 pb-28 bg-zinc-950 border border-white/10 rounded-2xl"> 
                 {isLoading && <p> Loading... </p>}
+                {isLibraryLoading && <p>Loading exercise library...</p>}
                 {error && <p> {error} </p>}
                
                 <form onSubmit={(e)=> e.preventDefault()} className="flex flex-col gap-2">
@@ -170,7 +156,8 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         <input
                         id="workout-name"
                         className="border rounded-lg border-white/10 min-w-0 flex-1 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-green-500 placeholder:text-zinc-600"
-                        value={name}
+                        disabled={isLoading || isSaving}
+                    value={name}
                         placeholder="Edit Name"
                         type="text"
                         onChange={(e)=> setName(e.target.value)}
@@ -184,7 +171,8 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         <input
                         id="workout-label"
                         className="border rounded-lg border-white/10 min-w-0 flex-1 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-green-500 placeholder:text-zinc-600"
-                        value={label}
+                        disabled={isLoading || isSaving}
+                    value={label}
                         placeholder="Edit Label"
                         type="text"
                         onChange={(e)=> setLabel(e.target.value)}
@@ -199,23 +187,23 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                     
                         <li key={exercise.id} className="text-zinc-300 flex items-center justify-between gap-3"> 
                             <span>{exercise.name}</span>
-                        <button className="border rounded-3xl text-xs text-zinc-300 border-zinc-600 px-1.5 py-1 hover:border-zinc-400"  type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
+                        <button className="border rounded-3xl text-xs text-zinc-300 border-zinc-600 px-1.5 py-1 hover:border-zinc-400"  type="button" disabled={isLoading || isSaving} onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
                         </li>
                        
                     ))}
                 </ul>
 
-                {/* <p> {availableExercises.length}</p> */}
                 <div className="pt-3">
                     <ExercisePicker 
                         exercises={unassignedExercises}
                         selectedExercises={selectedExercises}
-                        fetchExercises={fetchExerciseLirary}
+                        fetchExercises={fetchExerciseLibrary}
                         toggleSelectedExercises={toggleSelectedExercises}
+                        disabled={isLoading || isLibraryLoading || isSaving}
                     />
                 </div>
 
-                <button className="hover:border-zinc-500 font-semibold text-sm border border-zinc-600 rounded-lg p-1" type="button" disabled={isUpdating || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
+                <button className="hover:border-zinc-500 font-semibold text-sm border border-zinc-600 rounded-lg p-1" type="button" disabled={isLoading || isLibraryLoading || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
                     Add Exercise
                 </button>
 

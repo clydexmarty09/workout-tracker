@@ -1,3 +1,4 @@
+import type { Workout } from "@/lib/types";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { getLoggedInUserId } from "@/lib/auth";
@@ -80,11 +81,11 @@ export async function GET() {
       [userId],
     );
 
-    // map a set of properties to a specific type: in this case, any
+    // Group rows by workout ID.
     // syntax: Record<Keys, type>
     // make an empty object to store grouped workouts
     // we use an object map to make lookup more direct, instead of an array where we have to iterate through the entire thing
-    const workoutsMap: Record<string, any> = {};
+    const workoutsMap: Record<string, Workout> = {};
 
     for (const row of res.rows) {
       const workoutId = row.workout_id; // get the workout id : the key on the object map

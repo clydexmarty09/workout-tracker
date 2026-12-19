@@ -39,6 +39,7 @@ export default function BottomNav() {
 
     return (
         <nav className="fixed z-50 bottom-0 left-0 w-full border-t bg-black"> 
+            {error && <p role="alert" className="px-4 py-2 text-center text-sm text-red-400">{error}</p>}
             <div className="flex justify-around items-center max-w-md mx-auto h-16"> 
                 <Link
                 className={`flex flex-col items-center text-xs font-medium transition
@@ -81,11 +82,12 @@ export default function BottomNav() {
                 <button
                     type="button"
                     onClick={handleLogout}
+                    disabled={loading}
                     className={`flex flex-col items-center text-xs font-medium transition ${
                         pathname === "/login" ? "text-green-500" : "text-gray-400"
                     }`}
                 >   
-                    LOGOUT
+                    {loading ? "LOGGING OUT..." : "LOGOUT"}
                 </button>
             </div>
         </nav>

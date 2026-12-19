@@ -1,11 +1,21 @@
 "use client"; 
 import { useEffect, useState } from "react";
 
+type ProgressSet = {
+    session_id: number;
+    set_id: number;
+    workout_name: string;
+    completed_at: string;
+    exercise_name: string;
+    weight_kg: number | string;
+    reps: number;
+};
+
 export default function Progress() {
 
     const [isLoading, setIsLoading] = useState(true); 
     const [error, setError] = useState(""); 
-    const [progress, setProgress] = useState<any[]>([])
+    const [progress, setProgress] = useState<ProgressSet[]>([])
 
     
     
@@ -40,7 +50,7 @@ export default function Progress() {
         fetchProgress(); 
     }, [])
 
-    const progressBySession : Record<string, any[]> = {} ; 
+    const progressBySession : Record<string, ProgressSet[]> = {} ;
 
     for (const item of progress) {
         if (!progressBySession[item.session_id]) {  // check bucket for this session ID
@@ -50,7 +60,6 @@ export default function Progress() {
         progressBySession[item.session_id].push(item) ;  // push the correct items with the corresponding session ID
     }
 
-    console.log(progressBySession) ; 
 
     return (
      

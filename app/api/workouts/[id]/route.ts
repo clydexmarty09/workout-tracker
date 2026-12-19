@@ -7,7 +7,7 @@ import { getLoggedInUserId } from "@/lib/auth";
 // if url is /api/workouts/123 then const { id } await context.params = 123
 // this is because the we are already in a dynamic route file
 export async function DELETE(
-  request: Request,
+  _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -149,7 +149,7 @@ export async function PATCH(
 }
 
 export async function GET(
-  request: Request,
+  _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {

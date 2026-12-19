@@ -139,7 +139,7 @@ export default function SessionId() {
 
 
     // Fetch all saved sets for this session from the backend.
-    const fetchSets = async () => {
+    const fetchSets = useCallback(async () => {
 
         try {
             setLoading(true); 
@@ -152,13 +152,12 @@ export default function SessionId() {
             }
 
             setSets(data); 
-            console.log(data); 
         } catch {
             setError("Cannot fetch sets"); 
         } finally {
             setLoading(false); 
         }
-    }
+    }, [id]);
 
     // Fetch the session details: workout name, label, and exercises.
     const fetchSession = useCallback(async () => {
@@ -193,7 +192,7 @@ export default function SessionId() {
 
         fetchSets(); 
         fetchSession(); 
-    }, [id, fetchSession])
+    }, [id, fetchSession, fetchSets])
 
     // Render the active workout page.
     return (

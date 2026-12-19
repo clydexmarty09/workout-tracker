@@ -1,10 +1,7 @@
-
-type Exercise = {
-    id: number; 
-    name: string; 
-}
+import type { Exercise } from "@/lib/types";
 
 type ExercisePickerProps = {
+    disabled?: boolean;
     exercises: Exercise[]; 
     selectedExercises:Exercise[]; 
     fetchExercises: ()=> void; 
@@ -13,7 +10,7 @@ type ExercisePickerProps = {
 }
 
 export default function ExercisePicker({
-    exercises, selectedExercises, fetchExercises, toggleSelectedExercises, }: ExercisePickerProps)
+    disabled = false, exercises, selectedExercises, fetchExercises, toggleSelectedExercises, }: ExercisePickerProps)
  {
     return (
          <div className="flex flex-col gap-3"> 
@@ -25,6 +22,7 @@ export default function ExercisePicker({
 
                 <button 
                 type="button"
+                disabled={disabled}
                 onClick={fetchExercises}
                 className="rounded-full border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-zinc-500"
                 >
@@ -47,6 +45,7 @@ export default function ExercisePicker({
                             <button
                             key={exercise.id}
                             type="button"
+                            disabled={disabled}
                             onClick={()=> toggleSelectedExercises(exercise)}
                             className = {
                                 selected 

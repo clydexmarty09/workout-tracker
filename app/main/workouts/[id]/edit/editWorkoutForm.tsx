@@ -115,7 +115,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 {
                     method: "PATCH", 
                     headers: { "Content-Type": "application/json"}, 
-                    body: JSON.stringify({name: name.trim(), label})
+                    body: JSON.stringify({name: name.trim(), label, exerciseIds:exercises.map((exercise)=> exercise.id)})
                 }
             )
             const data = await res.json(); 
@@ -157,12 +157,14 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     return (
 
         <main>
+             <h1 className="font-bold text-xl text-center p-4"> Edit Workout </h1>
             <div className="flex flex-col mx-auto max-w-md gap-4 p-4 pb-28 bg-zinc-950 border border-white/10 rounded-2xl"> 
                 {isLoading && <p> Loading... </p>}
                 {error && <p> {error} </p>}
+               
                 <form onSubmit={(e)=> e.preventDefault()} className="flex flex-col gap-2">
                     <div className="flex items-center gap-3 ">
-                        <label htmlFor="workout-name" className="shrink-0 text-sm text-zinc-300"> 
+                        <label htmlFor="workout-name" className="font-semibold shrink-0 text-sm text-zinc-300 w-28"> 
                             Workout Name
                         </label>
                         <input
@@ -176,7 +178,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         </input>
                     </div> 
                     <div className="flex gap-3 items-center">
-                        <label htmlFor="workout-label" className="shrink-0 text-sm text-zinc-300"> 
+                        <label htmlFor="workout-label" className="font-semibold shrink-0 text-sm text-zinc-300 w-28"> 
                             Workout Label 
                         </label>
                         <input
@@ -190,14 +192,15 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         </input>
                     </div>
                     
-                    <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save"} </button>
                 </form>
-                <h2> Exercises</h2>
-                <ul> 
+                <h2 className="text-md"> Exercises</h2>
+                <ul className="text-sm flex flex-col gap-3"> 
                     {exercises.map((exercise)=> (
-                        <li key={exercise.id}>{exercise.name}
-                        <button type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
-                        </li>
+                        <div className="flex justify-between">
+                            <li key={exercise.id}>{exercise.name}
+                            <button type="button" onClick={()=> handleRemoveExercise(exercise.id)}> DELETE</button>
+                            </li>
+                        </div>
                     ))}
                 </ul>
 
@@ -210,8 +213,10 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 />
 
                 <button type="button" disabled={isUpdating || isSaving || selectedExercises.length===0} onClick={handleAddExercises}>
-                    {isUpdating || isSaving ? "Loading..." : "Add Exercise"}
+                    Add Exercise
                 </button>
+
+                <button type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save Changes"} </button>
 
             </div>
         </main>

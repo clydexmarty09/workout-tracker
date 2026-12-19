@@ -8,7 +8,7 @@ export default async function editworkoutPage({ params } : { params : Promise<{ 
 
     return(
         <div className="min-h-screen bg-black text-white"> 
-            <h1 className="font-semibold"> Edit Workout </h1>
+        
             <EditWorkoutForm id={id} />
 
         </div>

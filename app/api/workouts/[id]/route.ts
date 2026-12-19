@@ -53,23 +53,93 @@ export async function PATCH(
       return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
     }
 
-    const { name, label } = await request.json();
+    const { name, label, exerciseIds } = await request.json();
     const { id } = await context.params;
 
-    const res = await db.query(
-      `UPDATE workouts
-      SET name = $1, label = $2
-      WHERE id = $3
-      AND user_id = $4
-      RETURNING *`,
-      [name, label, id, userId],
-    );
-
-    if (res.rows.length === 0) {
-      return NextResponse.json({ error: "Update failed" }, { status: 404 });
+    // stop the request if the name isn't text or contains only spaces
+    if (typeof name !== "string" || name.trim() === "") {
+      return NextResponse.json(
+        { error: "Workout anme is required" },
+        { status: 400 },
+      );
     }
 
-    return NextResponse.json({ success: true });
+    if (!Array.isArray(exerciseIds)) {
+      return NextResponse.json(
+        { error: "Exercises IDs must be a list" },
+        { status: 400 },
+      );
+    }
+    // check that each item in exerciseIds is a valid numeric ID
+    if (
+      !exerciseIds.every(
+        (exerciseId) => Number.isInteger(exerciseId) && exerciseId > 0,
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Invalid exercise ID" },
+        { status: 400 },
+      );
+    }
+
+    const uniqueExerciseIds = [...new Set(exerciseIds)];
+
+    // which submitted exercises IDS belong to the logged in user?
+    const ownedExercises = await db.query(
+      `SELECT id FROM exercises
+      WHERE user_id = $1 AND id = ANY($2)`,
+      [userId, uniqueExerciseIds],
+    );
+
+    // check whether the query found every submitted exercise
+    if (ownedExercises.rows.length !== uniqueExerciseIds.length) {
+      return NextResponse.json(
+        { error: "One or more exercises are unavailable" },
+        { status: 400 },
+      );
+    }
+
+    const client = await db.connect();
+
+    try {
+      await client.query("BEGIN"); // starts a group of database changes
+      const res = await client.query(
+        `UPDATE workouts
+        SET name = $1, label = $2
+        WHERE id = $3
+        AND user_id = $4
+        RETURNING *`,
+        [name, label, id, userId],
+      );
+
+      if (res.rows.length === 0) {
+        await client.query("ROLLBACK"); // cancel database changes since BEGIN
+        return NextResponse.json({ error: "Update failed" }, { status: 500 });
+      }
+
+      await client.query(
+        "DELETE FROM workout_exercises WHERE workout_id = $1",
+        [id],
+      );
+
+      // creates one assignment per exerciseId.
+      for (const exerciseId of uniqueExerciseIds) {
+        await client.query(
+          `INSERT INTO workout_exercises (workout_id, exercise_id)
+          VALUES ($1, $2)
+          `,
+          [id, exerciseId],
+        );
+      }
+
+      await client.query("COMMIT"); // saves the whoel group
+      return NextResponse.json({ success: true });
+    } catch (error) {
+      await client.query("ROLLBACK"); // cancels the changes
+      throw error;
+    } finally {
+      client.release();
+    }
   } catch {
     return NextResponse.json(
       { error: "Cannot update workout" },

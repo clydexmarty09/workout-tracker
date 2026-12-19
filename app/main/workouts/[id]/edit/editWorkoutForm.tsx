@@ -104,7 +104,8 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                         (original)=>original.id === exercise.id
                     )
             )
-
+            
+            // keep originally saved exercises that are no longer on screen 
             const exercisesToRemove = originalExercises.filter(
                 (original)=> 
                     !exercises.some((exercises)=> exercises.id === original.id)

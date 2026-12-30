@@ -14,6 +14,9 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     const [exercises, setExercises] = useState<Exercise[]>([]);
     const [availableExercises, setAvailableExercises] = useState<Exercise[]>([]);
     const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([])
+    
+    // update 12/30 
+    const [successMsg, setsSuccessMsg] = useState<string>(""); 
 
     function toggleSelectedExercises(exercise: Exercise) {
         
@@ -87,6 +90,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
     }, [id]);
 
     const handleSave = async()=> {
+        setsSuccessMsg(""); 
         setError(""); 
         try {
             if (name.trim().length === 0) {
@@ -108,6 +112,9 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 setError(data.error || "Cannot save changes"); 
                 return; 
             }
+
+            setsSuccessMsg("Changes Saved."); 
+
         } catch {
             setError("Cannot save changes"); 
         } finally {
@@ -208,6 +215,7 @@ export default function EditWorkoutForm({ id }: { id: string }) {
                 </button>
 
                 <button className="hover:border-zinc-500 font-semibold text-sm border border-zinc-600 rounded-lg p-1" type="button" onClick={handleSave} disabled={isLoading || isSaving}> {isSaving ? "Saving..." : "Save Changes"} </button>
+                {successMsg && <p className="text-green-400 text-sm text-center"> {successMsg} </p>}
 
             </div>
         </main>
